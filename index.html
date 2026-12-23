@@ -9,7 +9,8 @@
 
   <style>
     :root {
-      --scope-diameter: 176px;
+      --scope-diameter: 480px;
+      --scope-radius: 240px;
       --joystick-size: 132px;
       color-scheme: dark;
       font-family: Inter, ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -28,7 +29,6 @@
     }
 
     body { user-select: none; -webkit-user-select: none; }
-
     button { font: inherit; }
 
     #app {
@@ -37,7 +37,7 @@
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
-      background: #8bc8d5;
+      background: #87d1df;
       isolation: isolate;
     }
 
@@ -62,7 +62,7 @@
         calc(16px + env(safe-area-inset-bottom, 0px));
       overflow: auto;
       background:
-        linear-gradient(180deg, rgba(10, 33, 45, .72), rgba(10, 33, 45, .32) 48%, rgba(10, 33, 45, .82));
+        linear-gradient(180deg, rgba(10, 33, 45, .72), rgba(10, 33, 45, .30) 48%, rgba(10, 33, 45, .82));
     }
 
     .lobby-content {
@@ -193,7 +193,12 @@
       transform: rotate(-8deg);
     }
 
-    .map-palm.second { left: auto; right: 18%; bottom: 26px; transform: scaleX(-1) rotate(-8deg); }
+    .map-palm.second {
+      left: auto;
+      right: 18%;
+      bottom: 26px;
+      transform: scaleX(-1) rotate(-8deg);
+    }
 
     .map-caption {
       display: flex;
@@ -221,7 +226,10 @@
       cursor: pointer;
     }
 
-    .primary-button:active { transform: translateY(3px); box-shadow: 0 4px 0 #198d7b; }
+    .primary-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 #198d7b;
+    }
 
     .local-note {
       margin: 0 auto 14px;
@@ -253,8 +261,16 @@
       cursor: pointer;
     }
 
-    .nav-button span { display: block; margin-bottom: 3px; font-size: 17px; }
-    .nav-button.active { color: #fff; background: rgba(81, 205, 184, .22); }
+    .nav-button span {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 17px;
+    }
+
+    .nav-button.active {
+      color: #fff;
+      background: rgba(81, 205, 184, .22);
+    }
 
     #matchmaking {
       display: flex;
@@ -265,6 +281,7 @@
     }
 
     .match-box { width: min(100%, 390px); }
+
     .globe {
       position: relative;
       width: 112px;
@@ -288,6 +305,7 @@
     }
 
     .globe::after { inset: 0 18px; transform: rotate(66deg); }
+
     @keyframes globe-spin { to { transform: rotate(360deg); } }
 
     #matchStatus { min-height: 26px; font-size: 19px; font-weight: 900; }
@@ -306,6 +324,7 @@
     }
 
     .vs-player { min-width: 0; font-size: 12px; font-weight: 900; }
+
     .vs-avatar {
       display: grid;
       width: 52px;
@@ -345,11 +364,38 @@
       backdrop-filter: blur(5px);
     }
 
-    .health-top { display: flex; justify-content: space-between; gap: 5px; align-items: center; }
-    .health-name { overflow: hidden; font-size: 10px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .health-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .health-name {
+      overflow: hidden;
+      font-size: 10px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .health-value { font-size: 11px; font-weight: 1000; }
-    .health-track { height: 8px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #263c43; }
-    .health-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #41d378, #9be75c); transition: width .18s linear; }
+
+    .health-track {
+      height: 8px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #263c43;
+    }
+
+    .health-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #41d378, #9be75c);
+      transition: width .18s linear;
+    }
 
     .phase-panel {
       position: absolute;
@@ -365,9 +411,33 @@
       text-shadow: 0 2px 6px #000;
     }
 
-    #phaseTitle { font-size: 13px; font-weight: 1000; letter-spacing: .08em; }
-    #phaseTimer { margin-top: 3px; color: #ffe38e; font-size: 20px; font-weight: 1000; }
-    #phaseHint { margin-top: 3px; color: #d3e2e4; font-size: 10px; }
+    #phaseTitle {
+      font-size: 13px;
+      font-weight: 1000;
+      letter-spacing: .08em;
+    }
+
+    #phaseTimer {
+      margin-top: 3px;
+      color: #ffe38e;
+      font-size: 20px;
+      font-weight: 1000;
+    }
+
+    #phaseHint {
+      margin-top: 3px;
+      color: #d3e2e4;
+      font-size: 10px;
+    }
+
+    /* Saat pemain lokal menjadi Hider, teks fase tampil seperti pada referensi. */
+    #hud.is-local-hiding #phaseTitle { font-size: 0; }
+
+    #hud.is-local-hiding #phaseTitle::after {
+      content: "HIDE!";
+      display: block;
+      font-size: 14px;
+    }
 
     .role-label {
       position: absolute;
@@ -396,10 +466,26 @@
       transform: translateX(-50%);
     }
 
-    #ammoTitle { color: #c7dcde; font-size: 9px; font-weight: 900; letter-spacing: .1em; }
+    #ammoTitle {
+      color: #c7dcde;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .1em;
+    }
+
     #ammoIcons { margin-top: 3px; white-space: nowrap; }
-    .bullet-icon { margin: 0 3px; color: #ffe58a; font-size: 19px; text-shadow: 0 0 9px rgba(255,220,100,.48); }
-    .bullet-icon.spent { color: #3e4a4d; text-shadow: none; }
+
+    .bullet-icon {
+      margin: 0 3px;
+      color: #ffe58a;
+      font-size: 19px;
+      text-shadow: 0 0 9px rgba(255,220,100,.48);
+    }
+
+    .bullet-icon.spent {
+      color: #3e4a4d;
+      text-shadow: none;
+    }
 
     #joystickWrap {
       position: absolute;
@@ -457,53 +543,118 @@
       text-align: center;
     }
 
-    #scopeShade, #scopeRing {
+    /* Efek lingkaran kuning saat kamera berpindah pada fase hide. */
+    #hideFx {
       position: absolute;
-      z-index: 6;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      opacity: 0;
       pointer-events: none;
+      mix-blend-mode: screen;
     }
 
+    #hideFx::before, #hideFx::after {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      background-repeat: repeat;
+      transform: scale(.85);
+    }
+
+    #hideFx::before {
+      background-image:
+        radial-gradient(circle, rgba(255,177,32,.32) 0 22px, transparent 24px),
+        radial-gradient(circle, rgba(255,220,94,.26) 0 31px, transparent 33px);
+      background-size: 145px 138px, 205px 190px;
+      background-position: 0 0, 53px 36px;
+    }
+
+    #hideFx::after {
+      background-image:
+        radial-gradient(circle, rgba(255,196,58,.28) 0 17px, transparent 19px),
+        radial-gradient(circle, rgba(255,226,125,.23) 0 27px, transparent 29px);
+      background-size: 180px 164px, 230px 215px;
+      background-position: 75px 42px, 22px 90px;
+    }
+
+    #hideFx.active {
+      animation: hide-bubble-flash 1.45s ease-in-out both;
+    }
+
+    #hideFx.active::before { animation: hide-bubble-drift 1.45s ease-in-out both; }
+    #hideFx.active::after { animation: hide-bubble-drift 1.45s ease-in-out reverse both; }
+
+    @keyframes hide-bubble-flash {
+      0% { opacity: 0; }
+      18% { opacity: .78; }
+      67% { opacity: .62; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes hide-bubble-drift {
+      0% { transform: scale(.82) translateY(5%); }
+      100% { transform: scale(1.08) translateY(-5%); }
+    }
+
+    /*
+      Lubang scope mengikuti posisi jari.
+      Bagian di luar lingkaran menjadi hitam; ukuran lingkaran dibatasi
+      agar hampir selebar layar ponsel.
+    */
     #scopeShade {
+      --scope-live-diameter: min(96vw, var(--scope-diameter));
+      --scope-live-radius: calc(var(--scope-live-diameter) / 2);
+      position: absolute;
       inset: 0;
+      z-index: 2.2;
+      pointer-events: none;
       background:
         radial-gradient(
           circle at var(--scope-x, 50%) var(--scope-y, 50%),
           transparent 0,
-          transparent var(--scope-radius, 88px),
-          rgba(0,0,0,.73) calc(var(--scope-radius, 88px) + 3px),
-          rgba(0,0,0,.79) 100%
+          transparent calc(var(--scope-live-radius) - 7px),
+          rgba(0,0,0,.55) calc(var(--scope-live-radius) - 3px),
+          rgba(0,0,0,.97) calc(var(--scope-live-radius) + 2px),
+          #000 100%
         );
     }
 
     #scopeRing {
-      width: var(--scope-diameter);
-      height: var(--scope-diameter);
-      border: 2px solid rgba(12, 15, 16, .95);
+      position: absolute;
+      z-index: 2.3;
+      width: min(96vw, var(--scope-diameter));
+      height: min(96vw, var(--scope-diameter));
+      border: 2px solid rgba(10, 14, 15, .96);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
-      box-shadow: 0 0 0 2px rgba(255,255,255,.38), inset 0 0 19px rgba(255,255,255,.12);
+      background: radial-gradient(circle, rgba(255,255,255,.07), rgba(255,255,255,0) 70%);
+      box-shadow:
+        0 0 0 2px rgba(255,255,255,.56),
+        inset 0 0 22px rgba(255,255,255,.12);
       transform: translate(-50%, -50%);
+      pointer-events: none;
     }
 
     .reticle-x, .reticle-y {
       position: absolute;
       top: 50%;
       left: 50%;
-      background: rgba(8, 10, 11, .92);
+      background: rgba(5, 8, 9, .96);
       transform: translate(-50%, -50%);
     }
 
-    .reticle-x { width: 86%; height: 1px; }
-    .reticle-y { width: 1px; height: 86%; }
+    .reticle-x { width: 92%; height: 1px; }
+    .reticle-y { width: 1px; height: 92%; }
+
     .reticle-center {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border: 1px solid #111;
       border-radius: 50%;
-      background: rgba(255,255,255,.7);
+      background: rgba(255,255,255,.62);
       transform: translate(-50%, -50%);
     }
 
@@ -527,7 +678,15 @@
       animation: damage-rise 1.1s ease-out forwards;
     }
 
-    .hit-label { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 1000; letter-spacing: .05em; }
+    .hit-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 1000;
+      letter-spacing: .05em;
+    }
+
     .hit-diamond {
       display: grid;
       width: 22px;
@@ -582,7 +741,13 @@
       box-shadow: 0 22px 55px rgba(0,0,0,.32);
     }
 
-    #endTitle { margin: 0; font-size: 35px; font-weight: 1000; letter-spacing: .04em; }
+    #endTitle {
+      margin: 0;
+      font-size: 35px;
+      font-weight: 1000;
+      letter-spacing: .04em;
+    }
+
     #endSubtitle { margin: 8px 0 19px; color: #d1e2e2; font-size: 12px; }
 
     .reward-heading {
@@ -594,6 +759,7 @@
     }
 
     .reward-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
     .reward-card {
       padding: 14px 8px;
       border: 1px solid rgba(255,255,255,.13);
@@ -604,8 +770,8 @@
     .reward-card strong { display: block; margin-top: 4px; font-size: 18px; }
     .reward-card span { color: #bfd5d7; font-size: 10px; }
     .total-rewards { margin: 14px 0; color: #fff; font-size: 11px; font-weight: 900; }
-
     .end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
     .end-buttons button {
       min-height: 47px;
       border: 0;
@@ -750,6 +916,8 @@
 
       <div id="aimHint" class="is-hidden">TAHAN LAYAR<br>GESER BIDIKAN<br>LEPAS UNTUK MENEMBAK</div>
     </section>
+
+    <div id="hideFx" aria-hidden="true"></div>
 
     <div id="scopeShade" class="is-hidden"></div>
     <div id="scopeRing" class="is-hidden">
