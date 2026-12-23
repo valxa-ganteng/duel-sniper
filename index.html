@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#102b39">
+  <title>Duel Senja</title>
+
+  <style>
+    :root {
+      --scope-diameter: 176px;
+      --joystick-size: 132px;
+      color-scheme: dark;
+      font-family: Inter, ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #102b39;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    body { user-select: none; -webkit-user-select: none; }
+
+    button { font: inherit; }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #8bc8d5;
+      isolation: isolate;
+    }
+
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .is-hidden { display: none !important; }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      padding:
+        calc(16px + env(safe-area-inset-top, 0px))
+        16px
+        calc(16px + env(safe-area-inset-bottom, 0px));
+      overflow: auto;
+      background:
+        linear-gradient(180deg, rgba(10, 33, 45, .72), rgba(10, 33, 45, .32) 48%, rgba(10, 33, 45, .82));
+    }
+
+    .lobby-content {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .profile, .currency {
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 16px;
+      background: rgba(10, 31, 42, .68);
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      backdrop-filter: blur(8px);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #4ed5c2, #178879);
+      font-size: 20px;
+    }
+
+    .profile-name { font-weight: 800; font-size: 13px; }
+    .profile-label { margin-top: 2px; color: #b3d1d5; font-size: 10px; }
+
+    .currency {
+      display: grid;
+      gap: 6px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .currency span:first-child { color: #ffe083; }
+    .currency span:last-child { color: #c9a6ff; }
+
+    .brand {
+      margin: 26px 0 0;
+      text-align: center;
+      text-shadow: 0 4px 20px rgba(0,0,0,.35);
+    }
+
+    .brand-kicker {
+      color: #bceee9;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .25em;
+    }
+
+    .brand h1 {
+      margin: 4px 0;
+      font-size: clamp(32px, 10vw, 50px);
+      line-height: 1;
+      letter-spacing: .035em;
+    }
+
+    .brand p {
+      margin: 9px 0 0;
+      color: #dfedef;
+      font-size: 12px;
+    }
+
+    .map-card {
+      width: min(100%, 390px);
+      margin: auto auto 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 22px;
+      background: rgba(12, 38, 49, .82);
+      box-shadow: 0 16px 36px rgba(0,0,0,.23);
+    }
+
+    .map-art {
+      position: relative;
+      height: 150px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, transparent 0 48%, rgba(250, 226, 171, .95) 49% 100%),
+        linear-gradient(180deg, #5db8cb 0%, #9bd9d5 53%, #d8c295 54%, #e9d5a4 100%);
+    }
+
+    .map-art::before {
+      content: "";
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 49%;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.38);
+      transform: rotate(-3deg);
+    }
+
+    .map-sun {
+      position: absolute;
+      top: 18px;
+      right: 26px;
+      width: 37px;
+      height: 37px;
+      border-radius: 50%;
+      background: #ffe6a2;
+      box-shadow: 0 0 28px rgba(255, 230, 162, .52);
+    }
+
+    .map-palm {
+      position: absolute;
+      bottom: 23px;
+      left: 18%;
+      font-size: 34px;
+      transform: rotate(-8deg);
+    }
+
+    .map-palm.second { left: auto; right: 18%; bottom: 26px; transform: scaleX(-1) rotate(-8deg); }
+
+    .map-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 15px;
+    }
+
+    .map-title { font-weight: 900; }
+    .map-subtitle { margin-top: 3px; color: #b5ced2; font-size: 11px; }
+    .map-badge { color: #8de7d7; font-size: 11px; font-weight: 900; }
+
+    .primary-button {
+      width: min(100%, 390px);
+      min-height: 56px;
+      margin: 0 auto 14px;
+      border: 0;
+      border-radius: 17px;
+      color: #062c31;
+      background: linear-gradient(180deg, #8ff0d7, #39c2a7);
+      box-shadow: 0 7px 0 #198d7b, 0 15px 26px rgba(0,0,0,.26);
+      font-weight: 1000;
+      font-size: 16px;
+      letter-spacing: .08em;
+      cursor: pointer;
+    }
+
+    .primary-button:active { transform: translateY(3px); box-shadow: 0 4px 0 #198d7b; }
+
+    .local-note {
+      margin: 0 auto 14px;
+      color: #c8dcde;
+      text-align: center;
+      font-size: 10px;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      width: min(100%, 430px);
+      margin: 0 auto;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 18px;
+      background: rgba(7, 26, 36, .77);
+    }
+
+    .nav-button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      color: #aac3c8;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-button span { display: block; margin-bottom: 3px; font-size: 17px; }
+    .nav-button.active { color: #fff; background: rgba(81, 205, 184, .22); }
+
+    #matchmaking {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(6, 25, 35, .91);
+    }
+
+    .match-box { width: min(100%, 390px); }
+    .globe {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 23px;
+      overflow: hidden;
+      border: 2px solid rgba(157, 236, 229, .72);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #b5fff1, #55bdbd 25%, #246f86 64%, #163e5d);
+      box-shadow: 0 0 36px rgba(82, 214, 206, .34), inset -14px -10px 25px rgba(0,0,0,.35);
+      animation: globe-spin 4s linear infinite;
+    }
+
+    .globe::before, .globe::after {
+      content: "";
+      position: absolute;
+      inset: 14px 31px;
+      border: 1px solid rgba(255,255,255,.48);
+      border-radius: 50%;
+    }
+
+    .globe::after { inset: 0 18px; transform: rotate(66deg); }
+    @keyframes globe-spin { to { transform: rotate(360deg); } }
+
+    #matchStatus { min-height: 26px; font-size: 19px; font-weight: 900; }
+    #matchNote { margin: 8px 0 20px; color: #aac7cd; font-size: 11px; }
+
+    .vs-card {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 20px;
+      background: rgba(255,255,255,.07);
+    }
+
+    .vs-player { min-width: 0; font-size: 12px; font-weight: 900; }
+    .vs-avatar {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 7px;
+      place-items: center;
+      border-radius: 50%;
+      background: #247f78;
+      font-size: 25px;
+    }
+
+    .vs-player.bot .vs-avatar { background: #a94b43; }
+    .vs-text { color: #ffe28e; font-size: 18px; font-weight: 1000; }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .health-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 0;
+    }
+
+    .health-card {
+      width: 47%;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 14px;
+      background: rgba(9, 28, 37, .78);
+      box-shadow: 0 6px 20px rgba(0,0,0,.18);
+      backdrop-filter: blur(5px);
+    }
+
+    .health-top { display: flex; justify-content: space-between; gap: 5px; align-items: center; }
+    .health-name { overflow: hidden; font-size: 10px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .health-value { font-size: 11px; font-weight: 1000; }
+    .health-track { height: 8px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #263c43; }
+    .health-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #41d378, #9be75c); transition: width .18s linear; }
+
+    .phase-panel {
+      position: absolute;
+      top: calc(76px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      width: min(88%, 340px);
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 15px;
+      background: rgba(9, 28, 37, .74);
+      text-align: center;
+      transform: translateX(-50%);
+      text-shadow: 0 2px 6px #000;
+    }
+
+    #phaseTitle { font-size: 13px; font-weight: 1000; letter-spacing: .08em; }
+    #phaseTimer { margin-top: 3px; color: #ffe38e; font-size: 20px; font-weight: 1000; }
+    #phaseHint { margin-top: 3px; color: #d3e2e4; font-size: 10px; }
+
+    .role-label {
+      position: absolute;
+      top: calc(149px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      padding: 4px 9px;
+      border-radius: 20px;
+      color: #d5f9f2;
+      background: rgba(11, 37, 44, .67);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      transform: translateX(-50%);
+    }
+
+    .ammo-panel {
+      position: absolute;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      min-width: 112px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 15px;
+      background: rgba(9, 28, 37, .82);
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    #ammoTitle { color: #c7dcde; font-size: 9px; font-weight: 900; letter-spacing: .1em; }
+    #ammoIcons { margin-top: 3px; white-space: nowrap; }
+    .bullet-icon { margin: 0 3px; color: #ffe58a; font-size: 19px; text-shadow: 0 0 9px rgba(255,220,100,.48); }
+    .bullet-icon.spent { color: #3e4a4d; text-shadow: none; }
+
+    #joystickWrap {
+      position: absolute;
+      bottom: calc(19px + env(safe-area-inset-bottom, 0px));
+      left: 14px;
+      width: var(--joystick-size);
+      pointer-events: auto;
+      text-align: center;
+    }
+
+    #joystickBase {
+      position: relative;
+      width: var(--joystick-size);
+      height: var(--joystick-size);
+      border: 1px solid rgba(255,255,255,.42);
+      border-radius: 50%;
+      background: rgba(10, 34, 43, .34);
+      box-shadow: inset 0 0 20px rgba(255,255,255,.1), 0 4px 16px rgba(0,0,0,.2);
+      touch-action: none;
+    }
+
+    #joyKnob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 52px;
+      height: 52px;
+      border: 2px solid rgba(255,255,255,.8);
+      border-radius: 50%;
+      background: rgba(99, 222, 203, .72);
+      box-shadow: 0 4px 12px rgba(0,0,0,.25);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .joy-label, #aimHint {
+      color: #fff;
+      text-shadow: 0 2px 5px #000;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .07em;
+    }
+
+    .joy-label { margin-top: 5px; }
+
+    #aimHint {
+      position: absolute;
+      right: 13px;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      width: 118px;
+      padding: 9px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 12px;
+      background: rgba(9, 28, 37, .73);
+      text-align: center;
+    }
+
+    #scopeShade, #scopeRing {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    #scopeShade {
+      inset: 0;
+      background:
+        radial-gradient(
+          circle at var(--scope-x, 50%) var(--scope-y, 50%),
+          transparent 0,
+          transparent var(--scope-radius, 88px),
+          rgba(0,0,0,.73) calc(var(--scope-radius, 88px) + 3px),
+          rgba(0,0,0,.79) 100%
+        );
+    }
+
+    #scopeRing {
+      width: var(--scope-diameter);
+      height: var(--scope-diameter);
+      border: 2px solid rgba(12, 15, 16, .95);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,0) 70%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.38), inset 0 0 19px rgba(255,255,255,.12);
+      transform: translate(-50%, -50%);
+    }
+
+    .reticle-x, .reticle-y {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: rgba(8, 10, 11, .92);
+      transform: translate(-50%, -50%);
+    }
+
+    .reticle-x { width: 86%; height: 1px; }
+    .reticle-y { width: 1px; height: 86%; }
+    .reticle-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border: 1px solid #111;
+      border-radius: 50%;
+      background: rgba(255,255,255,.7);
+      transform: translate(-50%, -50%);
+    }
+
+    #floatingLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .damage-callout {
+      position: absolute;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      min-width: 100px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(0,0,0,.9);
+      animation: damage-rise 1.1s ease-out forwards;
+    }
+
+    .hit-label { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 1000; letter-spacing: .05em; }
+    .hit-diamond {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      background: #e93242;
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px rgba(233,50,66,.5);
+    }
+
+    .hit-diamond span { transform: rotate(-45deg); font-size: 11px; }
+    .damage-number { color: #fff; font-size: 18px; font-weight: 1000; }
+
+    @keyframes damage-rise {
+      0% { opacity: 0; transform: translate(-50%, 7px) scale(.85); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50px) scale(1.04); }
+    }
+
+    #notice {
+      position: absolute;
+      z-index: 12;
+      top: calc(190px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      max-width: 88%;
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 12px;
+      background: rgba(10, 27, 36, .9);
+      color: #fff;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    #endScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(8, 23, 31, .84);
+    }
+
+    .end-card {
+      width: min(100%, 390px);
+      padding: 24px 18px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 25px;
+      background: linear-gradient(160deg, rgba(36,77,79,.98), rgba(15,37,48,.98));
+      box-shadow: 0 22px 55px rgba(0,0,0,.32);
+    }
+
+    #endTitle { margin: 0; font-size: 35px; font-weight: 1000; letter-spacing: .04em; }
+    #endSubtitle { margin: 8px 0 19px; color: #d1e2e2; font-size: 12px; }
+
+    .reward-heading {
+      margin-bottom: 9px;
+      color: #ffe39a;
+      font-size: 10px;
+      font-weight: 1000;
+      letter-spacing: .16em;
+    }
+
+    .reward-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .reward-card {
+      padding: 14px 8px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 15px;
+      background: rgba(255,255,255,.07);
+    }
+
+    .reward-card strong { display: block; margin-top: 4px; font-size: 18px; }
+    .reward-card span { color: #bfd5d7; font-size: 10px; }
+    .total-rewards { margin: 14px 0; color: #fff; font-size: 11px; font-weight: 900; }
+
+    .end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .end-buttons button {
+      min-height: 47px;
+      border: 0;
+      border-radius: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    #againBtn { color: #07302f; background: #6fe0c5; }
+    #menuBtn { color: white; background: rgba(255,255,255,.14); }
+
+    #fatal {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #102b39;
+      text-align: center;
+    }
+
+    #fatalMessage { max-width: 420px; color: #fff; line-height: 1.6; }
+
+    @media (min-width: 700px) {
+      .health-row { padding-left: 22px; padding-right: 22px; }
+      #joystickWrap { left: 24px; }
+      #aimHint { right: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="app">
+    <canvas id="gameCanvas" aria-label="Arena Duel Senja"></canvas>
+
+    <section id="lobby" class="screen">
+      <div class="lobby-content">
+        <header class="topbar">
+          <div class="profile">
+            <div class="avatar">☀</div>
+            <div>
+              <div class="profile-name">Pemain Senja</div>
+              <div class="profile-label">Penjaga pesisir</div>
+            </div>
+          </div>
+          <div class="currency">
+            <span>● 1.250</span>
+            <span>◆ 18</span>
+          </div>
+        </header>
+
+        <div class="brand">
+          <div class="brand-kicker">DUEL DI TEPI LAUT</div>
+          <h1>DUEL SENJA</h1>
+          <p>Bidik dengan tenang. Bergeraklah sebelum peluru tiba.</p>
+        </div>
+
+        <div class="map-card">
+          <div class="map-art">
+            <div class="map-sun"></div>
+            <div class="map-palm">🌴</div>
+            <div class="map-palm second">🌴</div>
+          </div>
+          <div class="map-caption">
+            <div>
+              <div class="map-title">Pantai Sunyi</div>
+              <div class="map-subtitle">Arena duel satu lawan satu</div>
+            </div>
+            <div class="map-badge">ARENA</div>
+          </div>
+        </div>
+
+        <button id="startBtn" class="primary-button">MULAI DUEL</button>
+        <p class="local-note">Prototipe lokal Phase 1 • lawan berupa bot simulasi</p>
+
+        <nav class="bottom-nav" aria-label="Menu utama">
+          <button class="nav-button" data-tab="shop"><span>◈</span>Shop</button>
+          <button class="nav-button" data-tab="gear"><span>⚙</span>Gear</button>
+          <button class="nav-button active" data-tab="battle"><span>⚔</span>Battle</button>
+          <button class="nav-button" data-tab="skins"><span>✦</span>Skins</button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="matchmaking" class="screen is-hidden">
+      <div class="match-box">
+        <div class="globe"></div>
+        <div id="matchStatus">Mencari lawan...</div>
+        <div id="matchNote">Simulasi lokal — belum terhubung ke server sungguhan.</div>
+
+        <div id="vsCard" class="vs-card is-hidden">
+          <div class="vs-player">
+            <div class="vs-avatar">☀</div>
+            <div>PEMAIN</div>
+          </div>
+          <div class="vs-text">VS</div>
+          <div class="vs-player bot">
+            <div class="vs-avatar">🎯</div>
+            <div>BOT PESISIR</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hud" class="is-hidden">
+      <div class="health-row">
+        <div class="health-card">
+          <div class="health-top">
+            <span id="playerNameHud" class="health-name">PEMAIN</span>
+            <span id="playerHpText" class="health-value">200</span>
+          </div>
+          <div class="health-track"><div id="playerHpBar" class="health-fill"></div></div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-top">
+            <span id="botNameHud" class="health-name">BOT PESISIR</span>
+            <span id="botHpText" class="health-value">200</span>
+          </div>
+          <div class="health-track"><div id="botHpBar" class="health-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="phase-panel">
+        <div id="phaseTitle">ENEMY IS HIDING</div>
+        <div id="phaseTimer">3</div>
+        <div id="phaseHint">Bot sedang bergerak. Siapkan bidikan.</div>
+      </div>
+
+      <div id="roleLabel" class="role-label">SHOOTER</div>
+
+      <div id="ammoPanel" class="ammo-panel">
+        <div id="ammoTitle">PELURU KAMU</div>
+        <div id="ammoIcons"></div>
+      </div>
+
+      <div id="joystickWrap" class="is-hidden">
+        <div id="joystickBase"><div id="joyKnob"></div></div>
+        <div class="joy-label">ATAS: BERDIRI • BAWAH: MERUNDUK</div>
+      </div>
+
+      <div id="aimHint" class="is-hidden">TAHAN LAYAR<br>GESER BIDIKAN<br>LEPAS UNTUK MENEMBAK</div>
+    </section>
+
+    <div id="scopeShade" class="is-hidden"></div>
+    <div id="scopeRing" class="is-hidden">
+      <div class="reticle-x"></div>
+      <div class="reticle-y"></div>
+      <div class="reticle-center"></div>
+    </div>
+
+    <div id="floatingLayer"></div>
+    <div id="notice" class="is-hidden"></div>
+
+    <section id="endScreen" class="screen is-hidden">
+      <div class="end-card">
+        <h2 id="endTitle">VICTORY</h2>
+        <p id="endSubtitle">Duel selesai.</p>
+
+        <div class="reward-heading">REWARD</div>
+        <div class="reward-grid">
+          <div class="reward-card">●<strong id="rewardCoins">+0</strong><span>Coins</span></div>
+          <div class="reward-card">◆<strong id="rewardTrophies">+0</strong><span>Trophies</span></div>
+        </div>
+        <div id="totalRewards" class="total-rewards">Total rewards</div>
+
+        <div class="end-buttons">
+          <button id="againBtn">Main lagi</button>
+          <button id="menuBtn">Main menu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="fatal" class="is-hidden">
+      <div id="fatalMessage">
+        Game tidak dapat memulai WebGL. Coba buka halaman ini di Chrome terbaru dan pastikan koneksi internet aktif untuk memuat Three.js.
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
